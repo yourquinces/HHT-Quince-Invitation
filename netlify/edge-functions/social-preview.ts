@@ -47,6 +47,8 @@ interface Row {
   ship: string | null;
   sailing_dates: string | null;
   hero_image_url: string | null;
+  /** "Sweet 16" etc.; null = Quinceañera. */
+  celebration?: string | null;
 }
 
 const attr = (s: string) =>
@@ -66,7 +68,7 @@ async function fetchRow(field: "slug" | "group_code", value: string): Promise<Ro
   const url =
     `${SUPABASE_URL}/rest/v1/invitations?${field}=eq.${encodeURIComponent(value)}` +
     `&status=eq.active&limit=1` +
-    `&select=slug,quinceanera_name,preferred_name,ship,sailing_dates,hero_image_url`;
+    `&select=slug,quinceanera_name,preferred_name,ship,sailing_dates,hero_image_url,celebration`;
   try {
     const res = await fetch(url, {
       headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
@@ -230,14 +232,15 @@ export default async (request: Request, context: { next: () => Promise<Response>
     image = shipImage;
   } else {
     const name = row.preferred_name || row.quinceanera_name || "our quinceañera";
+    const cel = (row.celebration ?? "").trim() || "Quinceañera";
     if (url.searchParams.get("lang") === "es") {
       const fechas = row.sailing_dates ? ` del ${datesEs(row.sailing_dates)}` : "";
-      title = `Crucero de Quinceañera de ${name} | ${ship}`;
+      title = `Crucero de ${cel} de ${name} | ${ship}`;
       description =
         `Acompañe a ${name}, su familia y amigos a bordo del ${ship}${fechas}. ` +
         `Detalles del crucero, precios de cabinas y cómo reservar.`;
     } else {
-      title = `Celebrate ${name}'s Quinceañera Cruise | ${ship}`;
+      title = `Celebrate ${name}'s ${cel} Cruise | ${ship}`;
       description =
         `Join ${name}, her family and friends aboard ${ship}${dates}. ` +
         `Cruise details, cabin prices and how to reserve your cabin.`;

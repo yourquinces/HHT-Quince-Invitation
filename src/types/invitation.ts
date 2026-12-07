@@ -62,6 +62,9 @@ export interface InvitationConfig {
     fullName: string;
     preferredName: string;
   };
+  /** What the celebration is called: "Quinceañera" unless the family asked
+   *  otherwise (invitations.celebration, e.g. "Sweet 16"). See lib/celebration. */
+  celebrationName: string;
   /** Group name used by HHT to identify this booking group. */
   groupName: string;
 

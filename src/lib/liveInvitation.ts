@@ -30,6 +30,8 @@ export interface InvitationRow {
   sail_date?: string | null;
   /** Neutral address for the group cruise page. See groupCodeFromPath. */
   group_code?: string | null;
+  /** "Sweet 16" etc.; null = Quinceañera. */
+  celebration?: string | null;
   agent_name: string | null;
   agent_phone: string | null;
   agent_whatsapp: string | null;
@@ -251,16 +253,18 @@ export async function fetchInvitationByGroupCode(code: string): Promise<Invitati
  */
 export function applyInvitationRow(row: InvitationRow): void {
   const name = row.preferred_name || row.quinceanera_name;
+  const cel = (row.celebration ?? "").trim() || "Quinceañera";
 
+  invitation.celebrationName = cel;
   invitation.quinceanera.fullName = row.quinceanera_name;
   invitation.quinceanera.preferredName = name;
-  invitation.groupName = row.group_name || `${name}'s Quinceañera Cruise Group`;
+  invitation.groupName = row.group_name || `${name}'s ${cel} Cruise Group`;
 
   if (row.family_message) invitation.invitationMessage = row.family_message;
   invitation.invitationSignature = row.signature ?? "";
   if (row.hero_image_url) {
     invitation.hero.image = row.hero_image_url;
-    invitation.hero.imageAlt = `${name}'s quinceañera cruise invitation`;
+    invitation.hero.imageAlt = `${name}'s ${cel} cruise invitation`;
     // Framing is only meaningful for her own photo. Applying a leftover
     // "center top" to the ship fallback would crop the ship badly.
     if (row.image_position) invitation.hero.imagePosition = row.image_position;
@@ -298,7 +302,7 @@ export function applyInvitationRow(row: InvitationRow): void {
       "Come vacation, celebrate and make memories with us!";
   }
 
-  invitation.social.title = `Celebrate ${name}'s Quinceañera Cruise | ${invitation.cruise.ship}`;
+  invitation.social.title = `Celebrate ${name}'s ${cel} Cruise | ${invitation.cruise.ship}`;
   invitation.social.description =
     `Join ${name}, her family and friends aboard ${invitation.cruise.ship} ` +
     `${invitation.cruise.sailingDates}. View cruise details, pricing and reservation information.`;

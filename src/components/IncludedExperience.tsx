@@ -1,5 +1,6 @@
 import { invitation } from "../data/invitation";
 import { say } from "../lib/inviteLang";
+import { celebrate } from "../lib/celebration";
 import Icon from "./Icon";
 import Section from "./Section";
 
@@ -51,11 +52,11 @@ export default function IncludedExperience() {
               <Icon name={exp.icon} className="h-6 w-6" />
             </span>
             <h3 className="mt-4 font-display text-lg font-semibold text-royal-800">
-              {say(exp.title, EXPERIENCES_ES[exp.title]?.title ?? exp.title)}
+              {celebrate(say(exp.title, EXPERIENCES_ES[exp.title]?.title ?? exp.title))}
             </h3>
             {exp.description && (
               <p className="mt-1.5 text-sm text-slate-600">
-                {say(exp.description, EXPERIENCES_ES[exp.title]?.description ?? exp.description)}
+                {celebrate(say(exp.description, EXPERIENCES_ES[exp.title]?.description ?? exp.description))}
               </p>
             )}
           </div>

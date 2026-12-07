@@ -114,7 +114,7 @@ function LiveInvitation({ slug, v2 = false }: { slug: string; v2?: boolean }) {
           }
           document.documentElement.lang = "es";
           document.title =
-            `Crucero de Quinceañera de ${invitation.quinceanera.preferredName} | ` +
+            `Crucero de ${invitation.celebrationName} de ${invitation.quinceanera.preferredName} | ` +
             invitation.cruise.ship;
         }
         setState("ready");

@@ -25,6 +25,10 @@ export const invitation: InvitationConfig = {
     preferredName: "Sofia",
   },
 
+  // What the celebration is called. Live pages take it from
+  // invitations.celebration (blank = Quinceañera).
+  celebrationName: "Quinceañera",
+
   // The group name HHT uses to identify this booking group.
   groupName: "Sofia's Quinceañera Cruise Group",
 

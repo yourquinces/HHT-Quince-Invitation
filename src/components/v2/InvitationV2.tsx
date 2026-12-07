@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { invitation } from "../../data/invitation";
 import { inviteLang, say } from "../../lib/inviteLang";
 import { datesEs, itineraryEs } from "../../lib/spanish";
+import { celebrate } from "../../lib/celebration";
 import Icon from "../Icon";
 import GuestInterestForm from "../GuestInterestForm";
 import RegistrySection from "../RegistrySection";
@@ -239,7 +240,7 @@ function Hero({ sailDate }: { sailDate: string | null }) {
               {quinceanera.preferredName}
             </span>
             <span className="mt-1 block font-display text-lg font-semibold uppercase tracking-[0.2em] text-white sm:text-2xl sm:tracking-[0.3em]">
-              {say("Quinceañera Cruise", "Crucero de Quinceañera")}
+              {say(`${invitation.celebrationName} Cruise`, `Crucero de ${invitation.celebrationName}`)}
             </span>
           </h1>
 
@@ -456,11 +457,11 @@ function Included() {
                 <Icon name={exp.icon} className="h-6 w-6" />
               </span>
               <h3 className="mt-5 font-display text-xl font-bold text-royal-900">
-                {say(exp.title, EXPERIENCES_ES[exp.title]?.[0] ?? exp.title)}
+                {celebrate(say(exp.title, EXPERIENCES_ES[exp.title]?.[0] ?? exp.title))}
               </h3>
               {exp.description && (
                 <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                  {say(exp.description, EXPERIENCES_ES[exp.title]?.[1] ?? exp.description)}
+                  {celebrate(say(exp.description, EXPERIENCES_ES[exp.title]?.[1] ?? exp.description))}
                 </p>
               )}
             </div>

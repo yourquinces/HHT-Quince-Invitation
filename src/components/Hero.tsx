@@ -43,9 +43,9 @@ export default function Hero() {
             {say("Join us as we celebrate", "Acompáñenos a celebrar")}
           </p>
           <h1 className="mt-2 font-display text-4xl font-bold leading-tight text-royal-800 sm:text-5xl lg:text-6xl">
-            {say(`${quinceanera.preferredName}’s`, "El Crucero de Quinceañera de")}
+            {say(`${quinceanera.preferredName}’s`, `El Crucero de ${invitation.celebrationName} de`)}
             <span className="mt-1 block bg-gradient-to-r from-rosa-500 to-royal-500 bg-clip-text text-transparent">
-              {say("Quinceañera Cruise", quinceanera.preferredName)}
+              {say(`${invitation.celebrationName} Cruise`, quinceanera.preferredName)}
             </span>
           </h1>
 
