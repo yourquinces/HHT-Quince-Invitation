@@ -16,6 +16,7 @@ import type { ShipVisitRegistration, StaffShipVisit, StaffShipVisitData, Who, Wh
 import Header from "./Header";
 import Footer from "./Footer";
 import ShipVisitPass from "./ShipVisitPass";
+import ShipVisitEmailBuilder from "./ShipVisitEmailBuilder";
 import { invitation } from "../data/invitation";
 
 type State = "loading" | "denied" | "ready";
@@ -124,11 +125,12 @@ export default function ShipVisitsStaffPage() {
   const [data, setData] = useState<StaffShipVisitData | null>(null);
   const [openVisit, setOpenVisit] = useState<string | null>(null);
   const [editing, setEditing] = useState<StaffShipVisit | null>(null);
-  const [draft, setDraft] = useState({ visit_date: "", visit_time: "", ship: "", capacity: "50", notes: "", active: true, price: "20" });
+  const [draft, setDraft] = useState({ visit_date: "", visit_time: "", ship: "", capacity: "50", notes: "", active: true, price: "20", maxGuests: "3" });
   const [saving, setSaving] = useState(false);
   // Which registration's pass is open, if any. Families lose theirs, and
   // agents register people over the phone who never saw the success screen.
   const [pass, setPass] = useState<ShipVisitRegistration | null>(null);
+  const [emailFor, setEmailFor] = useState<StaffShipVisit | null>(null);
 
   async function load() {
     if (!key) { setState("denied"); return; }
@@ -157,8 +159,8 @@ export default function ShipVisitsStaffPage() {
   }, [data]);
 
   function startNew() {
-    setEditing({ id: "", visit_date: "", visit_time: "", ship: "", capacity: 50, booked: 0, active: true, notes: "", price_per_person: 20 });
-    setDraft({ visit_date: "", visit_time: "", ship: "", capacity: "50", notes: "", active: true, price: "20" });
+    setEditing({ id: "", visit_date: "", visit_time: "", ship: "", capacity: 50, booked: 0, active: true, notes: "", price_per_person: 20, max_guests: 3 });
+    setDraft({ visit_date: "", visit_time: "", ship: "", capacity: "50", notes: "", active: true, price: "20", maxGuests: "3" });
   }
   function startEdit(v: StaffShipVisit) {
     setEditing(v);
@@ -166,6 +168,7 @@ export default function ShipVisitsStaffPage() {
       visit_date: v.visit_date, visit_time: v.visit_time ?? "", ship: v.ship ?? "",
       capacity: String(v.capacity), notes: v.notes ?? "", active: v.active,
       price: String(v.price_per_person ?? 20),
+      maxGuests: String(v.max_guests ?? 3),
     });
   }
 
@@ -181,6 +184,7 @@ export default function ShipVisitsStaffPage() {
       active: draft.active,
       notes: draft.notes,
       price_per_person: Number(draft.price) || 0,
+      max_guests: Number(draft.maxGuests) || 3,
     });
     setSaving(false);
     if (!res.ok) { alert(res.error || "Could not save that date."); return; }
@@ -367,6 +371,16 @@ export default function ShipVisitsStaffPage() {
                   <input type="number" min={0} step="1" className={input} value={draft.price}
                          onChange={(e) => setDraft({ ...draft, price: e.target.value })} />
                 </label>
+                {/* Hides the extra guest boxes on the public form for this date,
+                    and the database refuses a bigger party. */}
+                <label className="text-sm">Guests per quinceañera
+                  <select className={input} value={draft.maxGuests}
+                          onChange={(e) => setDraft({ ...draft, maxGuests: e.target.value })}>
+                    <option value="1">Quince + 1 guest</option>
+                    <option value="2">Quince + 2 guests</option>
+                    <option value="3">Quince + 3 guests</option>
+                  </select>
+                </label>
                 <label className="text-sm sm:col-span-2">Notes
                   <input className={input} value={draft.notes}
                          onChange={(e) => setDraft({ ...draft, notes: e.target.value })} />
@@ -414,6 +428,7 @@ export default function ShipVisitsStaffPage() {
                           {!v.active && <span className="mr-2 rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600">Closed</span>}
                           {regs.length} {regs.length === 1 ? "registration" : "registrations"}
                           {` · $${Number(v.price_per_person ?? 0).toFixed(0)} per person`}
+                          {` · quince + ${v.max_guests ?? 3} guest${(v.max_guests ?? 3) === 1 ? "" : "s"}`}
                           {v.notes ? ` · ${v.notes}` : ""}
                         </p>
                       </div>
@@ -444,6 +459,10 @@ export default function ShipVisitsStaffPage() {
                       <button onClick={() => exportCSV(v)} disabled={!regs.length}
                               className="rounded-full border border-blush-200 px-4 py-1.5 text-xs font-semibold text-royal-700 hover:border-royal-400 disabled:opacity-40">
                         ⬇ RCL manifest
+                      </button>
+                      <button onClick={() => setEmailFor(v)}
+                              className="rounded-full border border-blush-200 px-4 py-1.5 text-xs font-semibold text-royal-700 hover:border-royal-400">
+                        ✉ Invitation email
                       </button>
                     </div>
 
@@ -713,6 +732,8 @@ export default function ShipVisitsStaffPage() {
           </div>
         );
       })()}
+
+      {emailFor && <ShipVisitEmailBuilder visit={emailFor} onClose={() => setEmailFor(null)} />}
 
       <Footer />
     </>

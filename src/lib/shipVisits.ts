@@ -19,6 +19,8 @@ export interface ShipVisit {
   remaining: number;
   /** What the tour costs a head on this date. */
   price_per_person: number;
+  /** Guests allowed with each quinceañera on this date (1–3). Missing = 3. */
+  max_guests?: number;
 }
 
 export interface ShipVisitSubmission {
@@ -205,6 +207,7 @@ export async function saveShipVisit(
     active: boolean;
     notes?: string;
     price_per_person: number;
+    max_guests?: number;
   },
 ): Promise<{ ok: boolean; error?: string }> {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/save_ship_visit`, {
@@ -220,6 +223,7 @@ export async function saveShipVisit(
       p_active: v.active,
       p_notes: v.notes ?? null,
       p_price_per_person: v.price_per_person,
+      p_max_guests: v.max_guests ?? null,
     }),
   });
   if (!res.ok) return { ok: false, error: `Save failed (${res.status})` };

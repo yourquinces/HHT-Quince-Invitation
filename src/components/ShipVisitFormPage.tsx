@@ -147,18 +147,23 @@ export default function ShipVisitFormPage() {
 
   const cancelRedirect = () => setSecondsLeft(null);
 
+  // Declared before the guest flags: the chosen date decides how many guest
+  // boxes exist at all (ship_visits.max_guests — Dec 19 allows 2). It also
+  // gives duplicateEmail the visit date it uses to work out who is a minor.
+  const chosen = visits?.find((v) => v.id === f.visit_id);
+  const maxGuests = chosen?.max_guests ?? 3;
+
+  // A guest past the date's limit is hidden; anything typed there before
+  // switching dates is ignored here and blanked on submit.
   const hasG1 = !!f.guest1_first.trim();
-  const hasG2 = !!f.guest2_first.trim();
-  const hasG3 = !!f.guest3_first.trim();
+  const hasG2 = maxGuests >= 2 && !!f.guest2_first.trim();
+  const hasG3 = maxGuests >= 3 && !!f.guest3_first.trim();
 
   // Has to match what the server counts: she only takes a place when she is
   // being registered on this form.
   const partySize = (withQuince ? 1 : 0) + (hasG1 ? 1 : 0) + (hasG2 ? 1 : 0)
     + (hasG3 ? 1 : 0);
 
-  // Declared before duplicateEmail, which reads the visit date off it to work
-  // out who is a minor.
-  const chosen = visits?.find((v) => v.id === f.visit_id);
 
   // Caught here as well as on the server, so it is visible while typing
   // rather than after pressing Register.
@@ -195,7 +200,14 @@ export default function ShipVisitFormPage() {
     setStatus("submitting");
     setError("");
     try {
-      const { botField, ...rest } = f;
+      const { botField, ...all } = f;
+      const rest = { ...all };
+      const blank = (n: 2 | 3) => {
+        for (const k of Object.keys(rest) as (keyof typeof rest)[])
+          if (k.startsWith("guest" + n + "_")) (rest as Record<string, unknown>)[k] = "";
+      };
+      if (maxGuests < 3) blank(3);
+      if (maxGuests < 2) blank(2);
       const res = await submitShipVisit({
         ...rest,
         registering_quince: withQuince,
@@ -497,6 +509,14 @@ export default function ShipVisitFormPage() {
                           : `You are registering ${partySize} ${partySize === 1 ? "person" : "people"}.`}
                       </p>
                     )}
+                    {chosen && maxGuests < 3 && (
+                      <p className="mt-1 text-sm font-semibold text-royal-700">
+                        This date allows the quinceañera plus up to {maxGuests} adult{maxGuests === 1 ? "" : "s"}.
+                        <span className="block font-normal text-slate-500">
+                          Esta fecha permite a la quinceañera y hasta {maxGuests} adulto{maxGuests === 1 ? "" : "s"}.
+                        </span>
+                      </p>
+                    )}
                     {/* The cost, while they are still deciding — not sprung on
                         them at the end. It is billed to her cabin, never
                         collected here, so the form takes no payment. */}
@@ -568,7 +588,8 @@ export default function ShipVisitFormPage() {
                 </div>
               </fieldset>
 
-              {/* Guest 2 — optional */}
+              {/* Guest 2 — optional, and only on dates that allow it */}
+              {maxGuests >= 2 && (
               <fieldset className="space-y-4">
                 <legend className="font-display text-xl font-semibold text-royal-800">
                   Guest #2 <span className="text-base font-normal text-slate-400">(optional / opcional)</span>
@@ -586,8 +607,10 @@ export default function ShipVisitFormPage() {
                   <Field id="g2x" en="ID Expiration Date (if applicable)" es="Fecha de Vencimiento (si aplica)" type="date" value={f.guest2_id_expiration} onChange={set("guest2_id_expiration")} />
                 </div>
               </fieldset>
+              )}
 
-              {/* Guest 3 — optional */}
+              {/* Guest 3 — optional, and only on dates that allow it */}
+              {maxGuests >= 3 && (
               <fieldset className="space-y-4">
                 <legend className="font-display text-xl font-semibold text-royal-800">
                   Guest #3 <span className="text-base font-normal text-slate-400">(optional / opcional)</span>
@@ -605,6 +628,7 @@ export default function ShipVisitFormPage() {
                   <Field id="g3x" en="ID Expiration Date (if applicable)" es="Fecha de Vencimiento (si aplica)" type="date" value={f.guest3_id_expiration} onChange={set("guest3_id_expiration")} />
                 </div>
               </fieldset>
+              )}
 
               {/* The cruise */}
               <fieldset className="space-y-4">
