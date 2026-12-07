@@ -65,7 +65,7 @@ export default function QuinceHubPage({ slug }: { slug: string }) {
           return;
         }
         setRow(r);
-        document.title = `${r.preferred_name}'s Quinceañera Hub`;
+        document.title = `${r.preferred_name}'s ${(r.celebration ?? "").trim() || "Quinceañera"} Hub`;
         setState("ready");
         // Decides whether the registration card sits at the top or drops
         // down to the bottom as a done item.
@@ -92,6 +92,9 @@ export default function QuinceHubPage({ slug }: { slug: string }) {
       </>
     );
   }
+
+  // "Sweet 16" etc. from invitations.celebration; null = the usual quinces wording.
+  const cel = (row?.celebration ?? "").trim() || null;
 
   if (state === "missing" || !row) {
     return (
@@ -325,15 +328,19 @@ export default function QuinceHubPage({ slug }: { slug: string }) {
               )}
             </div>
             <p className="mt-5 text-xs font-semibold uppercase tracking-[0.35em] text-gold-600">
-              {say("Quinceañera Hub", "Portal de la Quinceañera")}
+              {cel ? say(`${cel} Hub`, `Portal del ${cel}`) : say("Quinceañera Hub", "Portal de la Quinceañera")}
             </p>
             <h1 className="mt-3 font-display text-3xl font-bold text-royal-800 sm:text-4xl">
-              {say(`${row.preferred_name}’s quinces, all in one place`, `Los quinces de ${row.preferred_name}, todo en un solo lugar`)}
+              {cel
+                ? say(`${row.preferred_name}’s ${cel}, all in one place`, `El ${cel} de ${row.preferred_name}, todo en un solo lugar`)
+                : say(`${row.preferred_name}’s quinces, all in one place`, `Los quinces de ${row.preferred_name}, todo en un solo lugar`)}
             </h1>
             <p className="mt-3 text-slate-600">
               {row.ship
                 ? say(`Sailing aboard the ${row.ship}`, `Navegando a bordo del ${row.ship}`)
-                : say("Your quinceañera cruise", "Tu crucero de quinceañera")}
+                : cel
+                  ? say(`Your ${cel} cruise`, `Tu crucero de ${cel}`)
+                  : say("Your quinceañera cruise", "Tu crucero de quinceañera")}
               {row.sailing_dates ? ` · ${row.sailing_dates}` : ""}.{" "}
               {say(
                 "Bookmark this page — everything we build for you shows up here.",
