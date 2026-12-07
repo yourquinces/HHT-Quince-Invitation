@@ -151,7 +151,11 @@ export default function ShipVisitFormPage() {
   // boxes exist at all (ship_visits.max_guests — Dec 19 allows 2). It also
   // gives duplicateEmail the visit date it uses to work out who is a minor.
   const chosen = visits?.find((v) => v.id === f.visit_id);
-  const maxGuests = chosen?.max_guests ?? 3;
+  // Before a date is picked, use the most generous open date — so when the
+  // only open date allows 2, Guest #3 never appears at all.
+  const maxGuests = chosen
+    ? chosen.max_guests ?? 3
+    : visits?.length ? Math.max(...visits.map((v) => v.max_guests ?? 3)) : 3;
 
   // A guest past the date's limit is hidden; anything typed there before
   // switching dates is ignored here and blanked on submit.
