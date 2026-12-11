@@ -198,7 +198,7 @@ export default function ShipVisitsStaffPage() {
     const regs = byVisit.get(visit.id) ?? [];
     const header = [
       "Last Name", "First Name", "Date of Birth", "Citizenship", "ID Type",
-      "ID Number", "Mobile", "Email", "Reason for Boarding", "Company", "Quinceañera",
+      "ID Number", "ID Expiration Date", "Mobile", "Email", "Reason for Boarding", "Company", "Quinceañera",
     ];
     const lines = [header.join(",")];
     for (const r of regs) {
@@ -209,7 +209,7 @@ export default function ShipVisitsStaffPage() {
         lines.push([
           a.last ?? "", a.first ?? "", a.dob ?? "",
           a.citizenship || DEFAULT_CITIZENSHIP,
-          rclIdType(a.idType), a.id ?? "", a.mobile, a.email ?? "",
+          rclIdType(a.idType), a.id ?? "", a.idExp ?? "", a.mobile, a.email ?? "",
           REASON_FOR_BOARDING, COMPANY, quince,
         ].map(csvCell).join(","));
       }
